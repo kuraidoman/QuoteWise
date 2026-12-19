@@ -1,0 +1,6 @@
+{
+  "name": "QuoteWise · Ctrl + Print",
+  "description": "AI-assisted, human-decided supplier quotation comparison tool for Ctrl + Print procurement officers, built with RA 10173 privacy safeguards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
