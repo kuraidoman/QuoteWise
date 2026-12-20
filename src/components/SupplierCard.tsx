@@ -21,6 +21,27 @@ const RATING_OPTIONS: Array<{ value: PastPerformanceRating; label: string }> = [
   { value: '1', label: '1 — Poor (20)' },
 ];
 
+const SUPPLIER_ACCENTS: Record<
+  SupplierCode,
+  { titleColor: string; barColor: string; focusBorder: string }
+> = {
+  'Supplier A': {
+    titleColor: 'text-cmyk-c-ink',
+    barColor: 'bg-cmyk-c',
+    focusBorder: 'focus:border-cmyk-c focus-visible:ring-cmyk-c/20',
+  },
+  'Supplier B': {
+    titleColor: 'text-cmyk-m-ink',
+    barColor: 'bg-cmyk-m',
+    focusBorder: 'focus:border-cmyk-m focus-visible:ring-cmyk-m/20',
+  },
+  'Supplier C': {
+    titleColor: 'text-cmyk-y-ink',
+    barColor: 'bg-cmyk-y',
+    focusBorder: 'focus:border-cmyk-y-ink focus-visible:ring-cmyk-y/30',
+  },
+};
+
 export function SupplierCard({
   code,
   quoteText,
@@ -32,28 +53,35 @@ export function SupplierCard({
   const redactionPreview = useMemo(() => redactPersonalData(quoteText), [quoteText]);
   const quoteId = `quote-${code.toLowerCase().replace(/\s+/g, '-')}`;
   const ratingId = `rating-${code.toLowerCase().replace(/\s+/g, '-')}`;
+  const accent = SUPPLIER_ACCENTS[code];
 
   return (
     <article
-      className="flex flex-col bg-surface border border-line rounded-xl p-5"
+      className="flex flex-col bg-surface border border-line rounded-2xl p-6 transition-colors hover:border-line-strong"
       aria-labelledby={`${quoteId}-heading`}
     >
-      <div className="flex items-center justify-between gap-3 pb-3 border-b border-line">
-        <div className="flex items-baseline gap-2 min-w-0">
+      <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-line">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span
+            className={`w-2.5 h-2.5 rounded-full shrink-0 ${accent.barColor}`}
+            aria-hidden="true"
+          />
           <h3
             id={`${quoteId}-heading`}
-            className="text-base font-semibold text-ink whitespace-nowrap"
+            className={`text-base font-extrabold tracking-tight whitespace-nowrap ${accent.titleColor}`}
           >
             {code}
           </h3>
-          <span className="text-xs text-ink-muted truncate">Anonymized code</span>
+          <span className="text-[11px] font-mono uppercase tracking-wider text-ink-muted truncate">
+            Anonymized
+          </span>
         </div>
         {onRemove && (
           <button
             type="button"
             onClick={onRemove}
             aria-label={`Remove ${code}`}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-ink-secondary hover:text-red-700 hover:bg-red-50 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-ink-secondary hover:text-cmyk-m-ink hover:bg-cmyk-m/8 rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cmyk-m"
           >
             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
             Remove
@@ -61,11 +89,11 @@ export function SupplierCard({
         )}
       </div>
 
-      <div className="mt-4 flex-1 flex flex-col gap-3">
+      <div className="mt-4 flex-1 flex flex-col gap-4">
         <div>
           <label
             htmlFor={quoteId}
-            className="block text-xs font-medium text-ink-secondary mb-1.5"
+            className="block font-mono text-[11px] uppercase tracking-wider font-medium text-ink-muted mb-1.5"
           >
             Quotation text
           </label>
@@ -75,7 +103,7 @@ export function SupplierCard({
             value={quoteText}
             onChange={(e) => onQuoteChange(e.target.value)}
             placeholder="Paste item specs, quantity offered, total price (PHP), delivery lead time, and defect/return policy. Do not enter IDs, TINs, phone numbers, or home addresses."
-            className="w-full rounded-lg border border-line bg-canvas/50 px-3 py-2.5 text-sm leading-relaxed text-ink placeholder:text-ink-muted focus:bg-surface focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/20 resize-y"
+            className={`w-full rounded-xl border border-line bg-canvas px-3.5 py-3 text-sm leading-relaxed text-ink placeholder:text-ink-muted focus:bg-surface focus:outline-none focus-visible:ring-2 resize-y transition-colors ${accent.focusBorder}`}
           />
         </div>
 
@@ -83,13 +111,13 @@ export function SupplierCard({
           <div
             role="status"
             aria-live="polite"
-            className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+            className="flex items-start gap-2 rounded-xl border border-cmyk-c bg-cmyk-c/10 px-3 py-2.5 text-xs text-ink"
           >
-            <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+            <ShieldAlert className="w-4 h-4 text-cmyk-c-ink shrink-0 mt-0.5" aria-hidden="true" />
             <p className="leading-snug">
               Detected <strong className="font-semibold">{redactionPreview.types.join(', ')}</strong>{' '}
               ({redactionPreview.total} {redactionPreview.total === 1 ? 'item' : 'items'}). This will
-              be replaced with <span className="font-mono">[REDACTED]</span> before sending.
+              be replaced with <span className="font-mono font-semibold">[REDACTED]</span> before sending.
             </p>
           </div>
         )}
@@ -97,7 +125,7 @@ export function SupplierCard({
         <div className="mt-auto pt-1">
           <label
             htmlFor={ratingId}
-            className="block text-xs font-medium text-ink-secondary mb-1.5"
+            className="block font-mono text-[11px] uppercase tracking-wider font-medium text-ink-muted mb-1.5"
           >
             Past-performance rating (officer record)
           </label>
@@ -105,7 +133,7 @@ export function SupplierCard({
             id={ratingId}
             value={pastPerformance}
             onChange={(e) => onRatingChange(e.target.value as PastPerformanceRating)}
-            className="w-full min-h-[42px] rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/20 cursor-pointer"
+            className={`w-full min-h-[44px] rounded-xl border border-line bg-surface px-3.5 py-2 text-sm text-ink focus:outline-none focus-visible:ring-2 cursor-pointer transition-colors ${accent.focusBorder}`}
           >
             {RATING_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>

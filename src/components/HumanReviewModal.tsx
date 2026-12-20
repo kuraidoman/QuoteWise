@@ -59,24 +59,26 @@ export function HumanReviewModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="human-review-title"
     >
-      <div className="w-full max-w-lg rounded-xl border border-line bg-surface p-6 space-y-4">
-        <div className="flex items-start justify-between gap-4">
+      <div className="w-full max-w-lg rounded-2xl border border-line bg-surface p-6 sm:p-7 space-y-4">
+        <div className="flex items-start justify-between gap-4 border-b border-line pb-3.5">
           <div>
-            <h2 id="human-review-title" className="text-lg font-semibold text-ink">
-              Request Human Review
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-cmyk-m-ink">
+              HUMAN REVIEW · {rfqCode}
+            </p>
+            <h2 id="human-review-title" className="text-xl font-extrabold text-ink mt-0.5">
+              Request human review
             </h2>
-            <p className="text-xs text-ink-muted mt-0.5 font-mono">{rfqCode}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close human review dialog"
-            className="p-1.5 rounded-md text-ink-muted hover:text-ink hover:bg-surface-muted transition-colors cursor-pointer"
+            className="p-2 rounded-full text-ink-muted hover:text-ink hover:bg-surface-muted transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -84,14 +86,14 @@ export function HumanReviewModal({
 
         {submitted ? (
           <div className="space-y-4">
-            <div className="flex items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950">
-              <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="flex items-start gap-3 rounded-xl border border-cmyk-c bg-cmyk-c/10 p-4 text-sm text-ink">
+              <CheckCircle2 className="w-5 h-5 text-cmyk-c-ink shrink-0 mt-0.5" aria-hidden="true" />
               <div className="space-y-1">
                 <p className="font-semibold">Human review request recorded</p>
-                <p className="text-xs leading-relaxed text-emerald-900">
+                <p className="text-xs leading-relaxed text-ink-secondary">
                   The procurement head will respond within <strong>5 working days</strong> with a
                   human review and the logic behind the result for {supplierCode}. For privacy
-                  concerns, contact <span className="font-mono">dpo@ctrlprint.example</span>.
+                  concerns, contact <span className="font-mono text-ink">dpo@ctrlprint.example</span>.
                 </p>
               </div>
             </div>
@@ -99,7 +101,7 @@ export function HumanReviewModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[40px] px-4 py-2 rounded-lg bg-accent hover:bg-accent-hover text-white text-sm font-medium cursor-pointer"
+                className="min-h-[42px] px-6 py-2 rounded-full bg-cmyk-c hover:bg-[#1FB6ED] text-ink text-sm font-semibold transition-colors cursor-pointer"
               >
                 Done
               </button>
@@ -116,7 +118,7 @@ export function HumanReviewModal({
             <div>
               <label
                 htmlFor="review-supplier-select"
-                className="block text-xs font-medium text-ink-secondary mb-1.5"
+                className="block font-mono text-[11px] uppercase tracking-wider font-medium text-ink-muted mb-1.5"
               >
                 Supplier code
               </label>
@@ -124,7 +126,7 @@ export function HumanReviewModal({
                 id="review-supplier-select"
                 value={supplierCode}
                 onChange={(e) => setSupplierCode(e.target.value)}
-                className="w-full min-h-[42px] rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                className="w-full min-h-[44px] rounded-xl border border-line bg-canvas px-3.5 py-2 text-sm text-ink focus:bg-surface focus:border-cmyk-c focus:outline-none cursor-pointer"
               >
                 {availableSuppliers.map((code) => (
                   <option key={code} value={code}>
@@ -138,7 +140,7 @@ export function HumanReviewModal({
             <div>
               <label
                 htmlFor="review-details-input"
-                className="block text-xs font-medium text-ink-secondary mb-1.5"
+                className="block font-mono text-[11px] uppercase tracking-wider font-medium text-ink-muted mb-1.5"
               >
                 Question or reason for review
               </label>
@@ -151,26 +153,26 @@ export function HumanReviewModal({
                   if (error) setError('');
                 }}
                 placeholder="Example: Requesting manual review of spec compliance score or defect policy classification."
-                className="w-full rounded-lg border border-line bg-canvas/50 px-3 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:bg-surface focus:border-accent focus:outline-none"
+                className="w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:bg-surface focus:border-cmyk-c focus:outline-none"
               />
               {error && (
-                <p role="alert" className="mt-1.5 text-xs font-medium text-red-700">
+                <p role="alert" className="mt-1.5 text-xs font-medium text-cmyk-m-ink">
                   {error}
                 </p>
               )}
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[40px] px-4 py-2 rounded-lg text-sm font-medium text-ink-secondary hover:text-ink cursor-pointer"
+                className="min-h-[42px] px-4 py-2 rounded-full text-sm font-medium text-ink-secondary hover:text-ink hover:bg-surface-muted transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="min-h-[40px] px-4 py-2 rounded-lg bg-accent hover:bg-accent-hover text-white text-sm font-medium cursor-pointer"
+                className="min-h-[42px] px-5 py-2 rounded-full bg-cmyk-c hover:bg-[#1FB6ED] text-ink text-sm font-semibold transition-colors cursor-pointer"
               >
                 Submit review request
               </button>

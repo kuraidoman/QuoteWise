@@ -1,10 +1,10 @@
 import {
+  ChevronDown,
   ClipboardCheck,
   FileText,
   Plus,
   RotateCcw,
   ShieldAlert,
-  ShieldCheck,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { DecisionLogPanel } from './components/DecisionLogPanel';
@@ -59,7 +59,7 @@ function buildShortlistSummary(evaluation: EvaluationResult): string {
   const ranked = [...evaluation.suppliers]
     .filter((s) => s.status === 'Eligible' && s.rank !== null)
     .sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99))
-    .map((s) => `#${s.rank} ${s.supplierCode} (${s.weightedTotal?.toFixed(1)})`);
+    .map((s) => `${s.rank}. ${s.supplierCode} (${s.weightedTotal?.toFixed(1)})`);
   const excluded = evaluation.suppliers
     .filter((s) => s.status === 'Not eligible')
     .map((s) => `${s.supplierCode} (Not eligible)`);
@@ -72,6 +72,8 @@ export default function App() {
   const [suppliers, setSuppliers] = useState<SupplierInput[]>(() =>
     buildInitialSuppliers(RFQS[0].code)
   );
+  const [privacyOpen, setPrivacyOpen] = useState(false);
+
   const [isEvaluating, setIsEvaluating] = useState(false);
   const [evalError, setEvalError] = useState<string | null>(null);
   const [evaluation, setEvaluation] = useState<EvaluationResult | null>(null);
@@ -378,160 +380,241 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-canvas text-ink">
-      {/* Top Bar */}
-      <header className="bg-surface border-b border-line">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink whitespace-nowrap">
-              QuoteWise · Ctrl + Print
-            </h1>
+      {/* Dark Ink Header Bar */}
+      <header className="bg-ink text-white border-b border-white/10">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
+            {/* Keycap Logo: Ctrl + P */}
+            <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+              <span className="inline-flex items-center justify-center h-9 min-w-[42px] px-2 rounded-lg bg-[#23272E] border border-[#4E5562] font-mono text-xs font-semibold text-white">
+                Ctrl
+              </span>
+              <span className="font-mono text-xs text-neutral-400">+</span>
+              <span className="inline-flex items-center justify-center h-9 w-9 rounded-lg bg-[#23272E] border border-[#4E5562] font-mono text-xs font-bold text-white">
+                P
+              </span>
+            </div>
+
+            <div className="min-w-0">
+              <div className="font-display font-extrabold text-lg sm:text-xl leading-tight tracking-tight text-white truncate">
+                Ctrl + Print
+              </div>
+              <p className="text-xs text-neutral-400 leading-tight truncate">
+                Printing &amp; merch shop · Philippines
+              </p>
+            </div>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-accent/25 bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent whitespace-nowrap shrink-0">
-            <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-            AI-assisted · A human decides
-          </span>
+
+          {/* Printer's Registration Crosshair */}
+          <svg
+            width="28"
+            height="28"
+            viewBox="0 0 28 28"
+            fill="none"
+            className="text-neutral-400 shrink-0"
+            aria-hidden="true"
+          >
+            <circle cx="14" cy="14" r="7.5" stroke="currentColor" strokeWidth="1.25" />
+            <circle cx="14" cy="14" r="2.25" stroke="currentColor" strokeWidth="1.1" />
+            <line x1="14" y1="1.5" x2="14" y2="26.5" stroke="currentColor" strokeWidth="1.1" />
+            <line x1="1.5" y1="14" x2="26.5" y2="14" stroke="currentColor" strokeWidth="1.1" />
+          </svg>
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        {/* Privacy Notice (exact required text) */}
-        <section
-          aria-labelledby="privacy-notice-heading"
-          className="rounded-xl border border-line bg-surface-muted/75 px-5 py-4 space-y-1.5"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="privacy-notice-heading" className="text-xs font-semibold text-ink">
-              Privacy & Human Oversight Notice
-            </h2>
-            <span className="text-[11px] text-ink-muted">
-              Prototype · Dummy data only · Session-only (no external storage)
+      <main className="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10">
+        {/* Hero Title & Brand Pill Badges */}
+        <section className="space-y-4">
+          <div className="space-y-2">
+            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-ink">
+              QuoteWise
+            </h1>
+            <p className="text-base sm:text-lg text-ink-secondary max-w-2xl">
+              AI that scores supplier quotes, but never decides.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center rounded-full bg-cmyk-c px-3.5 py-1 text-xs font-semibold text-ink whitespace-nowrap">
+              Generative AI
+            </span>
+            <span className="inline-flex items-center rounded-full bg-cmyk-m px-3.5 py-1 text-xs font-semibold text-white whitespace-nowrap">
+              Data Privacy · RA 10173
+            </span>
+            <span className="inline-flex items-center rounded-full bg-cmyk-y px-3.5 py-1 text-xs font-semibold text-ink whitespace-nowrap">
+              Automation · Activepieces
             </span>
           </div>
-          <p className="text-xs leading-relaxed text-ink-secondary">{PRIVACY_NOTICE}</p>
         </section>
 
-        {/* RFQ Selector & Specs */}
+        {/* Collapsible Privacy Notice Card with Thin Cyan Left Border */}
         <section
-          aria-labelledby="rfq-selector-heading"
-          className="bg-surface border border-line rounded-xl p-5 sm:p-6 space-y-4"
+          aria-label="Privacy and human oversight notice"
+          className="rounded-2xl border border-line border-l-[3px] border-l-cmyk-c bg-surface overflow-hidden"
         >
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-            <div className="lg:col-span-5 flex flex-col justify-center">
-              <label
-                id="rfq-selector-heading"
-                htmlFor="rfq-select"
-                className="block text-sm font-semibold text-ink mb-1.5"
-              >
-                Select Request for Quotation (RFQ)
-              </label>
-              <select
-                id="rfq-select"
-                value={selectedRfqCode}
-                onChange={(e) => handleRfqChange(e.target.value)}
-                className="w-full min-h-[44px] rounded-lg border border-line-strong bg-surface px-3.5 py-2.5 text-sm font-medium text-ink focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/20 cursor-pointer"
-              >
-                {RFQS.map((rfq) => (
-                  <option key={rfq.code} value={rfq.code}>
-                    {rfq.code} — {rfq.shortTitle}
-                  </option>
-                ))}
-              </select>
+          <button
+            type="button"
+            onClick={() => setPrivacyOpen((prev) => !prev)}
+            aria-expanded={privacyOpen}
+            aria-controls="privacy-notice-body"
+            className="w-full px-6 py-4 flex items-center justify-between gap-4 text-left hover:bg-canvas/70 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cmyk-c"
+          >
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="font-display text-sm font-bold text-cmyk-c-ink">
+                Read privacy notice
+              </span>
+              <span className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                RA 10173 · Session-only · DPO: dpo@ctrlprint.example
+              </span>
             </div>
+            <ChevronDown
+              className={`w-4 h-4 text-ink-secondary shrink-0 transition-transform duration-200 ${
+                privacyOpen ? 'rotate-180' : ''
+              }`}
+              aria-hidden="true"
+            />
+          </button>
 
-            <div className="lg:col-span-7 flex flex-col justify-center rounded-lg border border-line bg-canvas/60 px-4 py-3 space-y-1.5">
-              <div className="flex flex-wrap items-baseline gap-2 text-xs text-ink-muted">
-                <span className="font-mono font-semibold text-ink">{activeRfq.code}</span>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono tabular-nums">
-                  Qty required: {activeRfq.quantity} {activeRfq.unit}
-                </span>
-              </div>
-              <p className="text-sm font-medium text-ink leading-snug">{activeRfq.specs}</p>
-              <p className="text-xs text-ink-secondary">{activeRfq.notes}</p>
+          {privacyOpen && (
+            <div
+              id="privacy-notice-body"
+              className="px-6 pb-5 pt-1 border-t border-line text-sm leading-relaxed text-ink-secondary"
+            >
+              {PRIVACY_NOTICE}
             </div>
+          )}
+        </section>
+
+        {/* STEP 1 · CHOOSE RFQ */}
+        <section aria-labelledby="step-1-heading" className="space-y-3.5">
+          <div>
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-cmyk-m-ink">
+              STEP 1 · CHOOSE RFQ
+            </p>
+            <h2
+              id="step-1-heading"
+              className="mt-1 text-2xl font-extrabold tracking-tight text-ink"
+            >
+              Select a Request for Quotation
+            </h2>
           </div>
 
-          <div className="pt-3 border-t border-line flex flex-wrap items-center justify-between gap-3 text-xs text-ink-muted">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="font-medium text-ink-secondary">Policy weights:</span>
-              {CRITERIA_WEIGHTS.map((c, idx) => (
-                <span key={c.key} className="whitespace-nowrap">
-                  {idx > 0 && (
-                    <span className="mr-2 text-line-strong" aria-hidden="true">
-                      ·
-                    </span>
-                  )}
-                  {c.label} <span className="font-mono tabular-nums text-ink">{c.weightPercent}%</span>
-                </span>
-              ))}
+          <div className="bg-surface border border-line rounded-2xl p-6 sm:p-7 space-y-5">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+              <div className="lg:col-span-5 flex flex-col justify-center">
+                <label
+                  htmlFor="rfq-select"
+                  className="block font-display text-sm font-bold text-cmyk-c-ink mb-2"
+                >
+                  Open RFQ specifications
+                </label>
+                <select
+                  id="rfq-select"
+                  value={selectedRfqCode}
+                  onChange={(e) => handleRfqChange(e.target.value)}
+                  className="w-full min-h-[46px] rounded-xl border border-line-strong bg-canvas px-4 py-2.5 text-sm font-medium text-ink focus:bg-surface focus:border-cmyk-c focus:outline-none focus-visible:ring-2 focus-visible:ring-cmyk-c/20 cursor-pointer transition-colors"
+                >
+                  {RFQS.map((rfq) => (
+                    <option key={rfq.code} value={rfq.code}>
+                      {rfq.code} — {rfq.shortTitle}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="lg:col-span-7 flex flex-col justify-center rounded-xl border border-line bg-canvas px-5 py-4 space-y-1.5">
+                <div className="flex flex-wrap items-baseline gap-2 font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                  <span className="font-bold text-ink">{activeRfq.code}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="tabular-nums">
+                    Qty required: {activeRfq.quantity} {activeRfq.unit}
+                  </span>
+                </div>
+                <p className="text-sm font-semibold text-ink leading-snug">{activeRfq.specs}</p>
+                <p className="text-xs text-ink-secondary">{activeRfq.notes}</p>
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={handleLoadSamples}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-line bg-surface hover:bg-surface-muted text-xs font-medium text-ink-secondary transition-colors cursor-pointer"
-              >
-                <FileText className="w-3.5 h-3.5" aria-hidden="true" />
-                Load sample quotes
-              </button>
-              <button
-                type="button"
-                onClick={handleLoadTestCase}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-line bg-surface hover:bg-surface-muted text-xs font-medium text-ink-secondary transition-colors cursor-pointer"
-              >
-                <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
-                Test redaction & flags
-              </button>
-              <button
-                type="button"
-                onClick={handleClearQuotes}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-ink-muted hover:text-ink transition-colors cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                Clear
-              </button>
+            <div className="pt-4 border-t border-line flex flex-wrap items-center justify-between gap-3 text-xs text-ink-muted">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px]">
+                <span className="uppercase tracking-wider font-semibold text-ink-secondary">
+                  Weights:
+                </span>
+                {CRITERIA_WEIGHTS.map((c, idx) => (
+                  <span key={c.key} className="whitespace-nowrap">
+                    {idx > 0 && (
+                      <span className="mr-2 text-line-strong" aria-hidden="true">
+                        ·
+                      </span>
+                    )}
+                    {c.label}{' '}
+                    <span className="tabular-nums font-bold text-ink">{c.weightPercent}%</span>
+                  </span>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleLoadSamples}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-line-strong bg-surface hover:bg-surface-muted hover:border-ink text-xs font-medium text-ink transition-colors cursor-pointer"
+                >
+                  <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+                  Load sample quotes
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLoadTestCase}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-line-strong bg-surface hover:bg-surface-muted hover:border-ink text-xs font-medium text-ink transition-colors cursor-pointer"
+                >
+                  <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
+                  Test redaction &amp; flags
+                </button>
+                <button
+                  type="button"
+                  onClick={handleClearQuotes}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-ink-muted hover:text-ink hover:bg-surface-muted transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  Clear
+                </button>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Supplier Quote Input Cards */}
-        <section aria-labelledby="suppliers-heading" className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        {/* STEP 2 · ADD QUOTES */}
+        <section aria-labelledby="step-2-heading" className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 id="suppliers-heading" className="text-lg font-semibold text-ink">
-                Anonymized Supplier Quotations
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-cmyk-m-ink">
+                STEP 2 · ADD QUOTES
+              </p>
+              <h2
+                id="step-2-heading"
+                className="mt-1 text-2xl font-extrabold tracking-tight text-ink"
+              >
+                Anonymized supplier quotations
               </h2>
-              <p className="text-xs text-ink-muted">
-                Compare two or three quotes using anonymized codes only. Past-performance scores come strictly from the officer rating.
+              <p className="text-sm text-ink-secondary mt-1">
+                Paste two or three anonymized quotes. Past-performance scores come strictly from officer records.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              {!hasSupplierC && (
-                <button
-                  type="button"
-                  onClick={handleAddSupplierC}
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 py-2 rounded-lg border border-line-strong bg-surface hover:bg-surface-muted text-sm font-medium text-ink transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <Plus className="w-4 h-4" aria-hidden="true" />
-                  Add Supplier C
-                </button>
-              )}
+            {!hasSupplierC && (
               <button
                 type="button"
-                onClick={handleEvaluate}
-                disabled={isEvaluating}
-                className="inline-flex items-center justify-center gap-2 min-h-[42px] px-5 py-2 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-60 text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                onClick={handleAddSupplierC}
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 py-2 rounded-full border border-line-strong bg-surface hover:bg-surface-muted hover:border-ink text-sm font-semibold text-ink transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <ClipboardCheck className="w-4 h-4" aria-hidden="true" />
-                {isEvaluating ? 'Evaluating…' : 'Evaluate'}
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                Add Supplier C
               </button>
-            </div>
+            )}
           </div>
 
           <div
-            className={`grid grid-cols-1 gap-4 ${
+            className={`grid grid-cols-1 gap-5 ${
               hasSupplierC ? 'lg:grid-cols-3' : 'md:grid-cols-2'
             }`}
           >
@@ -547,11 +630,38 @@ export default function App() {
               />
             ))}
           </div>
+        </section>
+
+        {/* STEP 3 · EVALUATE */}
+        <section aria-labelledby="step-3-heading" className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-cmyk-m-ink">
+                STEP 3 · EVALUATE
+              </p>
+              <h2
+                id="step-3-heading"
+                className="mt-1 text-2xl font-extrabold tracking-tight text-ink"
+              >
+                Score quotes against company policy
+              </h2>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleEvaluate}
+              disabled={isEvaluating}
+              className="inline-flex items-center justify-center gap-2 min-h-[46px] px-7 py-2.5 rounded-full bg-ink hover:bg-neutral-800 disabled:opacity-60 text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cmyk-c"
+            >
+              <ClipboardCheck className="w-4 h-4 text-cmyk-c" aria-hidden="true" />
+              {isEvaluating ? 'Evaluating…' : 'Evaluate'}
+            </button>
+          </div>
 
           {evalError && (
             <div
               role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900"
+              className="rounded-2xl border border-cmyk-m bg-cmyk-m/8 px-5 py-3.5 text-sm font-medium text-cmyk-m-ink"
             >
               {evalError}
             </div>
@@ -561,95 +671,115 @@ export default function App() {
             <div
               role="alert"
               aria-live="assertive"
-              className="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950"
+              className="flex items-start gap-3 rounded-2xl border border-cmyk-c bg-cmyk-c/10 px-5 py-3.5 text-xs text-ink"
             >
-              <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+              <ShieldAlert className="w-4 h-4 text-cmyk-c-ink shrink-0 mt-0.5" aria-hidden="true" />
               <div className="space-y-0.5">
                 <p className="font-semibold">
                   Personal data redacted before sending to Gemini ({redactionAlert.count}{' '}
                   {redactionAlert.count === 1 ? 'item' : 'items'} in {redactionAlert.context})
                 </p>
-                <p className="text-amber-900">
+                <p className="text-ink-secondary">
                   Detected and replaced {redactionAlert.types.join(', ')} with{' '}
-                  <span className="font-mono">[REDACTED]</span>. Please avoid entering IDs, TINs,
-                  personal phone numbers, or home addresses.
+                  <span className="font-mono font-semibold text-ink">[REDACTED]</span>. Please avoid
+                  entering IDs, TINs, personal phone numbers, or home addresses.
                 </p>
               </div>
             </div>
           )}
+
+          {/* Loading Skeleton (dark ink card preview) */}
+          {isEvaluating && (
+            <div
+              aria-label="Evaluating quotations"
+              className="bg-ink rounded-2xl p-6 sm:p-8 space-y-4 animate-pulse"
+            >
+              <div className="h-3 w-64 bg-cmyk-y/40 rounded" />
+              <div className="h-4 w-80 bg-white/15 rounded" />
+              <div className="space-y-2.5 pt-3">
+                <div className="h-10 w-full bg-white/10 rounded-lg" />
+                <div className="h-12 w-full bg-white/5 rounded-lg" />
+                <div className="h-12 w-full bg-white/5 rounded-lg" />
+              </div>
+            </div>
+          )}
+
+          {/* Evaluation Results Dark Ink Card */}
+          {!isEvaluating && evaluation && (
+            <EvaluationResults
+              evaluation={evaluation}
+              rfqShortTitle={activeRfq.shortTitle}
+              noticesLoading={noticesLoading}
+              onApprove={handleApproveShortlist}
+              onOverride={handleOverrideShortlist}
+              onOpenHumanReview={() => setReviewModalOpen(true)}
+              onDraftNotices={handleDraftNotices}
+            />
+          )}
+
+          {!isEvaluating && !evaluation && (
+            <div className="rounded-2xl border border-line bg-surface px-6 py-10 text-center space-y-1.5">
+              <h3 className="text-base font-extrabold text-ink">
+                Ready to evaluate {activeRfq.code}
+              </h3>
+              <p className="text-sm text-ink-secondary max-w-lg mx-auto">
+                Review or paste anonymized supplier quotations above, choose each supplier&apos;s
+                past-performance rating, and click <strong className="font-semibold text-ink">Evaluate</strong> to see weighted scores, flags, and explanations.
+              </p>
+            </div>
+          )}
+
+          {noticesError && (
+            <div
+              role="alert"
+              className="rounded-2xl border border-cmyk-m bg-cmyk-m/8 px-5 py-3.5 text-sm font-medium text-cmyk-m-ink"
+            >
+              {noticesError}
+            </div>
+          )}
+
+          <SupplierNoticesPanel leadStatement={noticesLead} notices={notices} />
         </section>
 
-        {/* Loading Skeleton */}
-        {isEvaluating && (
-          <section
-            aria-label="Evaluating quotations"
-            className="bg-surface border border-line rounded-xl p-6 space-y-4 animate-pulse"
-          >
-            <div className="h-3 w-72 bg-surface-muted rounded" />
-            <div className="h-6 w-60 bg-surface-muted rounded" />
-            <div className="h-4 w-full max-w-2xl bg-surface-muted rounded" />
-            <div className="space-y-2 pt-2">
-              <div className="h-10 w-full bg-surface-muted rounded" />
-              <div className="h-12 w-full bg-canvas rounded" />
-              <div className="h-12 w-full bg-canvas rounded" />
-            </div>
-          </section>
-        )}
-
-        {/* Evaluation Results */}
-        {!isEvaluating && evaluation && (
-          <EvaluationResults
-            evaluation={evaluation}
-            noticesLoading={noticesLoading}
-            onApprove={handleApproveShortlist}
-            onOverride={handleOverrideShortlist}
-            onOpenHumanReview={() => setReviewModalOpen(true)}
-            onDraftNotices={handleDraftNotices}
-          />
-        )}
-
-        {!isEvaluating && !evaluation && (
-          <section className="rounded-xl border border-dashed border-line-strong bg-surface/60 px-6 py-8 text-center space-y-1.5">
-            <h2 className="text-sm font-semibold text-ink">Ready to evaluate {activeRfq.code}</h2>
-            <p className="text-xs text-ink-muted max-w-lg mx-auto">
-              Review or paste anonymized supplier quotations above, choose each supplier&apos;s
-              past-performance rating from officer records, and click <strong className="font-medium text-ink">Evaluate</strong> to see weighted scores, flags, and explanations.
+        {/* STEP 4 · HUMAN DECISION */}
+        <section aria-labelledby="step-4-heading" className="space-y-4">
+          <div>
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-cmyk-m-ink">
+              STEP 4 · HUMAN DECISION
             </p>
-          </section>
-        )}
-
-        {/* Draft Supplier Notices Error */}
-        {noticesError && (
-          <div
-            role="alert"
-            className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900"
-          >
-            {noticesError}
+            <h2
+              id="step-4-heading"
+              className="mt-1 text-2xl font-extrabold tracking-tight text-ink"
+            >
+              Follow-up questions &amp; decision log
+            </h2>
           </div>
-        )}
 
-        {/* Draft Supplier Notices */}
-        <SupplierNoticesPanel leadStatement={noticesLead} notices={notices} />
-
-        {/* Follow-up Chat & Decision Log */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
-          <FollowUpChat
-            messages={chatMessages}
-            isLoading={chatLoading}
-            error={chatError}
-            onSendMessage={handleSendChat}
-          />
-          <DecisionLogPanel entries={decisionLog} />
-        </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+            <FollowUpChat
+              messages={chatMessages}
+              isLoading={chatLoading}
+              error={chatError}
+              onSendMessage={handleSendChat}
+            />
+            <DecisionLogPanel entries={decisionLog} />
+          </div>
+        </section>
       </main>
 
-      <footer className="border-t border-line bg-surface mt-8">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
-          <span>QuoteWise · Ctrl + Print · Class prototype using dummy data only</span>
-          <span>
-            Session-only storage · DPO:{' '}
-            <span className="font-mono text-ink-secondary">dpo@ctrlprint.example</span>
-          </span>
+      {/* Small Gray Footer */}
+      <footer className="mt-10 border-t border-line bg-canvas">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-5 text-center">
+          <p className="text-xs text-ink-muted">
+            Class project prototype · Dummy data only
+          </p>
+        </div>
+        {/* Equal-width CMYK + K bottom stripe */}
+        <div className="grid grid-cols-4 h-2 w-full" aria-hidden="true">
+          <div className="bg-cmyk-c" />
+          <div className="bg-cmyk-m" />
+          <div className="bg-cmyk-y" />
+          <div className="bg-cmyk-k" />
         </div>
       </footer>
 
